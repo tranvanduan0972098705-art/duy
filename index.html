@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quà tặng & Vườn Thiêng Liêng ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    /* CSS Variables cho trang Quà Tặng */
+    :root {
+        --gift-color: #ff5a5f; /* Đỏ nhung */
+        --lid-color: #ff7f50; /* Cam đào */
+        --ribbon-color: #fce700; /* Vàng kim */
+        --background-start: #ffb3ba;
+        --background-end: #ffdfba;
+        /* Variables cho nút mới */
+        --holy-garden-color: #1f4037;
+        --holy-garden-hover: #99f2c8;
+        /* Màu cho nút KẾT THÚC */
+        --finish-button-bg: #8c00ff;
+        --finish-button-hover: #a135ff;
+    }
+
+    /* --- PHẦN CSS CHUNG VÀ TRANG QUÀ TẶNG --- */
+    body {
+        margin: 0;
+        overflow: hidden;
+        height: 100vh;
+        background: linear-gradient(135deg, var(--background-start), var(--background-end));
+        font-family: 'Poppins', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: background 1.5s ease;
+        perspective: 800px;
+    }
+
+    /* Hộp quà bự */
+    .gift {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        background: var(--gift-color);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        z-index: 10;
+        cursor: pointer;
+        transition: transform 0.5s ease;
+    }
+
+    .gift:hover {
+        transform: scale(1.05);
+    }
+
+    /* Dây ruy băng & Nắp hộp quà (Giữ nguyên) */
+    .ribbon-v, .ribbon-h {
+        content: "";
+        position: absolute;
+        background: var(--ribbon-color);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        z-index: 12;
+    }
+    .ribbon-v { width: 40px; height: 100%; top: 0; left: 50%; transform: translateX(-50%); }
+    .ribbon-h { width: 100%; height: 40px; top: 50%; left: 0; transform: translateY(-50%); }
+    .lid {
+        position: absolute;
+        width: 100%;
+        height: 60px;
+        background: var(--lid-color);
+        top: 0;
+        left: 0;
+        border-radius: 15px 15px 0 0;
+        transform-origin: top center;
+        transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        z-index: 15;
+    }
+    .bow {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 50px;
+        background: var(--ribbon-color);
+        border-radius: 50%;
+        z-index: 16;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Container cho trái tim và chữ, để áp dụng transform 3D */
+    .heart-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 450px;
+        height: 450px;
+        display: none;
+        z-index: 20;
+        transform-style: preserve-3d;
+        cursor: grab;
+        will-change: transform;
+    }
+    .heart-container.dragging {
+        cursor: grabbing;
+    }
+
+    /* Trái tim chính giữa */
+    .heart {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 330px;
+        height: 300px;
+        background: red;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        animation: beat 1s infinite alternate;
+        box-shadow: 0 0 80px rgba(255, 0, 0, 0.9);
+        opacity: 0;
+        transition: opacity 1.5s ease;
+    }
+    .heart::before, .heart::after {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: red;
+        border-radius: 50%;
+    }
+    .heart::before { top: -50%; left: 0; }
+    .heart::after { left: 50%; top: 0; }
+
+    @keyframes beat {
+        0% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+        100% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.1); }
+    }
+
+    /* Chữ trên trái tim */
+    .text {
+        position: absolute;
+        top: 40%; /* Đẩy lên cao hơn để có chỗ cho nút */
+        left: 50%;
+        transform: translate(-50%, -50%) translateZ(70px);
+        color: white;
+        font-family: 'Dancing Script', cursive;
+        font-size: 50px;
+        font-weight: bold;
+        text-shadow: 0 0 10px #ff5a5f, 0 0 20px #ff0000;
+        opacity: 0;
+        transition: opacity 1.5s ease 0.5s;
+        white-space: nowrap;
+        text-align: center;
+        line-height: 1.2;
+    }
+    .final-message {
+        font-size: 40px; 
+        color: #ffcc00; 
+        text-shadow: 0 0 10px #000; 
+    }
+
+    /* --- NÚT BẤM MỚI: VƯỜN THIÊNG LIÊNG --- */
+    #holyGardenBtn {
+        position: absolute;
+        bottom: 50px;
+        left: 50%;
+        transform: translateX(-50%) translateZ(70px);
+        padding: 12px 25px;
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        background-color: var(--holy-garden-color);
+        border: 3px solid var(--holy-garden-hover);
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), 0 0 20px var(--holy-garden-hover);
+        transition: all 0.3s ease;
+        opacity: 0;
+    }
+
+    #holyGardenBtn:hover {
+        background-color: var(--holy-garden-color);
+        color: var(--holy-garden-hover);
+        transform: translateX(-50%) translateZ(80px) scale(1.05);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7), 0 0 30px var(--holy-garden-hover);
+    }
+    /* --- KẾT THÚC NÚT BẤM TRÊN TRÁI TIM --- */
+
+
+    /* --- PHẦN CSS TRANG VƯỜN THIÊNG LIÊNG (Modal) --- */
+    .garden-modal {
+        display: none; 
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(8px);
+        animation: fadeIn 0.3s;
+    }
+
+    .garden-content {
+        background: linear-gradient(180deg, #fefefe, #e8f5e9); 
+        margin: 5% auto;
+        padding: 30px;
+        border: 5px solid var(--holy-garden-hover); 
+        width: 90%;
+        max-width: 900px;
+        border-radius: 12px;
+        color: #333;
+        box-shadow: 0 8px 30px rgba(153, 242, 200, 0.7);
+        animation: slideIn 0.5s ease-out;
+        position: relative;
+    }
+
+    .garden-header {
+        text-align: center;
+        color: var(--holy-garden-color);
+        padding: 20px;
+        border-bottom: 3px solid var(--holy-garden-hover);
+        margin-bottom: 20px;
+    }
+
+    .garden-header h1 {
+        font-size: 2.8em;
+        font-family: 'Dancing Script', cursive;
+        margin: 0;
+    }
+    
+    #garden-container {
+        position: relative;
+        width: 100%;
+        height: 600px;
+        border: 2px solid rgba(0, 0, 0, 0.1);
+        border-radius: 15px;
+        background: linear-gradient(0deg, #a5d6a7, #c8e6c9); 
+        box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        margin-top: 20px;
+    }
+
+    /* Nút Kết Thúc trong Modal */
+    #finishGardenBtn {
+        padding: 15px 30px;
+        font-size: 1.2em;
+        font-weight: 700;
+        margin-top: 25px;
+        background-color: var(--finish-button-bg);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    #finishGardenBtn:hover {
+        background-color: var(--finish-button-hover);
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Giữ lại các style khác (orb, panel, animation, modal chi tiết) */
+    .life-orb {
+        position: absolute;
+        width: 70px; 
+        height: 70px; 
+        background-color: #ffcc00;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 10px #ffcc00, 0 5px 15px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease-in-out, background-color 0.3s;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 3.5em; 
+        line-height: 1;
+        z-index: 5;
+    }
+    .life-orb:nth-child(1) { top: 10%; left: 15%; background-color: #ffb3ba; }
+    .life-orb:nth-child(2) { top: 60%; left: 78%; background-color: #4caf50; }
+    .life-orb:nth-child(3) { top: 30%; left: 40%; background-color: #2196f3; }
+    .life-orb:nth-child(4) { top: 85%; left: 25%; background-color: #fdd835; }
+    .life-orb:nth-child(5) { top: 20%; left: 88%; background-color: #64b5f6; }
+    .life-orb:nth-child(6) { top: 55%; left: 5%; background-color: #81c784; }
+    .life-orb:nth-child(7) { top: 15%; left: 65%; background-color: #e91e63; }
+    .life-orb:nth-child(8) { top: 70%; left: 50%; background-color: #ffe082; }
+    .life-orb:nth-child(9) { top: 40%; left: 10%; background-color: #4dd0e1; }
+    .life-orb:nth-child(10) { top: 25%; left: 30%; background-color: #ff7043; }
+    .life-orb:nth-child(11) { top: 45%; left: 70%; background-color: #ba68c8; }
+    .life-orb:nth-child(12) { top: 80%; left: 65%; background-color: #aed581; }
+    .life-orb:nth-child(13) { top: 5%; left: 45%; background-color: #ffeb3b; }
+    .life-orb:nth-child(14) { top: 65%; left: 35%; background-color: #4fc3f7; }
+    .life-orb:nth-child(15) { top: 35%; left: 95%; background-color: #ff9800; }
+    .life-orb:nth-child(16) { top: 50%; left: 50%; background-color: #b39ddb; }
+    .life-orb:nth-child(17) { top: 20%; left: 55%; background-color: #bdbdbd; }
+
+
+    .life-orb:hover {
+        transform: scale(1.2);
+        background-color: #ffd700;
+    }
+
+    .modal-orb-detail {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+    }
+    .modal-detail-content {
+        background-color: #fff;
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 550px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        position: relative;
+    }
+    .modal-title {
+        color: var(--holy-garden-color);
+        border-bottom: 2px solid #99f2c8;
+        padding-bottom: 15px;
+        margin-top: 0;
+        font-size: 2em;
+    }
+    .modal-text {
+        font-size: 1.2em;
+        line-height: 1.8;
+        text-align: justify;
+    }
+    .close-btn {
+        color: #aaa;
+        font-size: 32px;
+        font-weight: bold;
+        transition: color 0.3s;
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        cursor: pointer;
+    }
+    .close-btn:hover, .close-btn:focus {
+        color: #000;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    /* Các CSS khác (hoa rơi, panel bên trái) */
+    .fallingFlower {
+        position: absolute;
+        font-size: 28px;
+        z-index: 5;
+        animation: fallFlower linear;
+        opacity: 0;
+        will-change: transform, opacity;
+    }
+    @keyframes fallFlower {
+        0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .leftPanel {
+        position: absolute;
+        top: 50%;
+        left: 2%;
+        transform: translateY(-50%);
+        width: 30%;
+        max-width: 400px;
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 30px rgba(0, 0, 0, 0.4);
+        display: none;
+        z-index: 23;
+        font-size: 18px;
+        line-height: 1.6;
+        text-align: left;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    .leftPanel div { margin-bottom: 12px; font-weight: 500; }
+    .leftPanel .special-line {
+        font-size: 20px;
+        font-family: 'Dancing Script', cursive;
+        color: var(--gift-color);
+        text-align: center;
+        margin-top: 15px;
+    }
+    .color-pulse { animation: colorPulse 3s infinite alternate; }
+    @keyframes colorPulse {
+        0% { color: var(--gift-color); }
+        33% { color: #ff7f50; }
+        66% { color: #ff69b4; }
+        100% { color: var(--gift-color); }
+    }
+    canvas { position: fixed; top: 0; left: 0; z-index: 1; }
+    /* End of other styles */
+</style>
+</head>
+<body>
+
+<div class="gift" id="gift">
+    <div class="ribbon-v"></div>
+    <div class="ribbon-h"></div>
+    <div class="lid" id="lid">
+        <div class="bow"></div>
+    </div>
+</div>
+
+<div class="heart-container" id="heartContainer">
+    <div class="heart" id="heart"></div>
+    <div class="text" id="text">Chào mừng cô và các bạn đến với bài thuyết trình của nhóm em</div>
+
+    <button id="holyGardenBtn">
+        Vườn Thiêng Liêng 🌳
+    </button>
+</div>
+
+<canvas id="fireworks"></canvas>
+<div class="leftPanel" id="leftPanel"></div>
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4f0613c0b2.mp3?filename=romantic-piano-14372.mp3" type="audio/mpeg">
+</audio>
+
+<div id="gardenModal" class="garden-modal">
+    <div class="garden-content">
+        <span class="close-btn" onclick="closeGardenModal()">&times;</span>
+        <div class="garden-header">
+            <h1>Vườn Thiêng Liêng</h1>
+            <p>Mỗi sinh linh là một bài học và một món quà quý giá cho đời sống con người, thiên nhiên và các sinh vật khác.</p>
+        </div>
+
+        <div id="garden-container">
+            <div class="life-orb" data-id="1" data-title="Bướm: Biểu Tượng Của Sự Tái Sinh" data-full-text="**Giới thiệu:** Bướm là loài côn trùng xinh đẹp, trải qua quá trình biến thái hoàn toàn. **Lợi ích:** Chúng là loài **thụ phấn quan trọng** cho nhiều loại thực vật (cây, môi trường). **Hậu quả nếu mất:** Giảm sút nghiêm trọng đa dạng thực vật và năng suất nông nghiệp, **ảnh hưởng đến chuỗi thức ăn** của các loài ăn côn trùng.">🦋</div>
+            <div class="life-orb" data-id="2" data-title="Cây Xanh: Hơi Thở Của Sự Sống" data-full-text="**Giới thiệu:** Cây xanh là nhà máy quang hợp của Trái Đất, sản xuất oxy. **Lợi ích:** Cung cấp **Oxy** (con người/sinh vật), **hấp thụ CO2** (môi trường), chống xói mòn đất, là nơi ở và thức ăn cho vô số sinh vật. **Hậu quả nếu mất:** **Nồng độ CO2 tăng cao**, hiệu ứng nhà kính, lũ lụt, thiếu oxy, mất đa dạng sinh học.">🌲</div>
+            <div class="life-orb" data-id="3" data-title="Cá: Nguồn Dinh Dưỡng & Cân Bằng Dòng Nước" data-full-text="**Giới thiệu:** Cá là sinh vật sống dưới nước, đóng vai trò quan trọng trong hệ sinh thái nước. **Lợi ích:** Là nguồn thực phẩm giàu **Omega-3** (con người), **duy trì sự cân bằng của hệ sinh thái** hồ/biển, kiểm soát côn trùng (sinh vật/môi trường). **Hậu quả nếu mất:** Gây **mất cân bằng hệ sinh thái nước**, ảnh hưởng đến an ninh lương thực và sức khỏe con người.">🐠</div>
+            <div class="life-orb" data-id="16" data-title="Vi Khuẩn: Người Tái Chế Vĩ Đại" data-full-text="**Giới thiệu:** Vi khuẩn là những sinh vật đơn bào, thường bị hiểu lầm là có hại nhưng đa số là có lợi. **Lợi ích:** Lợi khuẩn giúp **tiêu hóa thức ăn** (con người/sinh vật), **cố định đạm trong đất** (môi trường), phân hủy xác hữu cơ (môi trường). **Hậu quả nếu mất:** **Rác thải hữu cơ tích tụ**, đất đai nghèo dinh dưỡng, rối loạn hệ tiêu hóa của sinh vật.">🔬</div>
+            <div class="life-orb" data-id="17" data-title="Muỗi: Người Thụ Phấn Ban Đêm" data-full-text="**Giới thiệu:** Muỗi là loài côn trùng nhỏ, thường bị xem là vật truyền bệnh, nhưng muỗi đực không hút máu. **Lợi ích:** Muỗi đực và muỗi cái không hút máu là **người thụ phấn quan trọng** cho một số loại hoa (môi trường), là nguồn thức ăn cho nhiều loài cá, chim (sinh vật). **Hậu quả nếu mất:** **Ảnh hưởng đến chuỗi thức ăn** của các loài ăn côn trùng, giảm đa dạng thực vật.">🦟</div>
+            <div class="life-orb" data-id="4" data-title="Ong: Tinh Thần Cộng Đồng & Cống Hiến" data-full-text="**Giới thiệu:** Ong là côn trùng xã hội, sống thành đàn và nổi tiếng với mật ong và khả năng thụ phấn. **Lợi ích:** **Thụ phấn cho 75% cây lương thực toàn cầu** (con người/môi trường), sản xuất mật ong, sáp ong. **Hậu quả nếu mất:** **Nông nghiệp suy thoái**, mất đa dạng sinh học cây trồng, ảnh hưởng trực tiếp đến lương thực của con người.">🐝</div>
+            <div class="life-orb" data-id="5" data-title="Chim: Sứ Giả Của Hy Vọng & Tự Do" data-full-text="**Giới thiệu:** Chim là loài có xương sống, có khả năng bay lượn và ca hát. **Lợi ích:** **Kiểm soát sâu bọ** gây hại (môi trường/con người), **phát tán hạt giống**, làm sạch môi trường (ăn xác thối) (môi trường). **Hậu quả nếu mất:** **Dịch bệnh sâu bọ bùng phát**, hệ thực vật bị ảnh hưởng do không được phát tán hạt giống.">🐦</div>
+            <div class="life-orb" data-id="6" data-title="Rùa: Sự Điềm Tĩnh & Bền Bỉ" data-full-text="**Giới thiệu:** Rùa là loài bò sát cổ xưa, nổi tiếng với sự trường thọ và chậm rãi. **Lợi ích:** Giúp **phân tán hạt giống** xa (môi trường), kiểm soát quần thể thực vật dưới nước và côn trùng, là mắt xích trong chuỗi thức ăn (sinh vật). **Hậu quả nếu mất:** Gây **mất cân bằng hệ sinh thái nước ngọt**, ảnh hưởng đến quá trình tái sinh của một số loài thực vật.">🐢</div>
+            <div class="life-orb" data-id="7" data-title="Hoa: Sự Trân Trọng Vẻ Đẹp Hiện Tại" data-full-text="**Giới thiệu:** Hoa là cơ quan sinh sản của thực vật có hoa, thu hút côn trùng bằng màu sắc và mùi hương. **Lợi ích:** **Nguồn mật hoa** cho côn trùng (sinh vật), mang lại **vẻ đẹp tinh thần** (con người), đóng vai trò thiết yếu trong **quá trình thụ phấn** (môi trường). **Hậu quả nếu mất:** **Quá trình sinh sản của thực vật bị đình trệ**, thiếu thức ăn cho nhiều loài côn trùng.">🌼</div>
+            <div class="life-orb" data-id="8" data-title="Thỏ: Sự Mềm Mại & May Mắn" data-full-text="**Giới thiệu:** Thỏ là loài động vật có vú nhỏ bé, sinh sản nhanh và là con mồi phổ biến. **Lợi ích:** Là **nguồn thức ăn quan trọng** cho các loài săn mồi lớn hơn (sinh vật), giúp phân tán hạt giống và duy trì sức khỏe đồng cỏ (môi trường). **Hậu quả nếu mất:** **Quần thể động vật săn mồi** (cáo, đại bàng) **bị ảnh hưởng nghiêm trọng**, đồng cỏ có thể bị cây bụi xâm lấn.">🐇</div>
+            <div class="life-orb" data-id="9" data-title="Ếch: Sự Chuyển Đổi & Đón Nhận" data-full-text="**Giới thiệu:** Ếch là loài lưỡng cư, sống cả dưới nước và trên cạn, có da nhạy cảm với môi trường. **Lợi ích:** **Kiểm soát côn trùng** (muỗi, sâu bọ) (con người/môi trường), là **chỉ báo sức khỏe môi trường** do da nhạy cảm. **Hậu quả nếu mất:** **Quần thể côn trùng tăng vọt**, gây hại mùa màng và lây lan bệnh tật.">🐸</div>
+            <div class="life-orb" data-id="10" data-title="Chó: Lòng Trung Thành & Yêu Thương" data-full-text="**Giới thiệu:** Chó là loài động vật có vú, được thuần hóa từ sói, nổi tiếng với lòng trung thành. **Lợi ích:** Mang lại **sự bầu bạn, giảm stress** (con người), hỗ trợ công việc (chăn cừu, cứu hộ), giúp duy trì an ninh (con người). **Hậu quả nếu mất:** **Ảnh hưởng tâm lý, tinh thần** của con người, giảm hiệu quả công việc hỗ trợ.">🐕</div>
+            <div class="life-orb" data-id="11" data-title="Mèo: Sự Độc Lập & Trực Giác" data-full-text="**Giới thiệu:** Mèo là loài vật nuôi phổ biến, có bản tính săn mồi và độc lập. **Lợi ích:** **Kiểm soát chuột bọ** (con người), mang lại cảm giác thư giãn, **giảm huyết áp** (con người). **Hậu quả nếu mất:** **Quần thể chuột bọ gia tăng**, ảnh hưởng đến an toàn thực phẩm và lây lan dịch bệnh.">🐈</div>
+            <div class="life-orb" data-id="12" data-title="Lá Cây: Sự Buông Bỏ & Tái Sinh" data-full-text="**Giới thiệu:** Lá cây là cơ quan quang hợp của cây. Lá rụng là một phần của chu trình sống. **Lợi ích:** Lá rụng tạo thành **phân bón tự nhiên** (môi trường), **giữ ẩm cho đất**, cung cấp nơi trú ẩn cho côn trùng (sinh vật). **Hậu quả nếu mất:** **Đất đai khô cằn, thiếu dinh dưỡng**, quá trình tạo mùn bị gián đoạn.">🍁</div>
+            <div class="life-orb" data-id="13" data-title="Mặt Trời: Nguồn Sống & Năng Lượng" data-full-text="**Giới thiệu:** Mặt Trời là ngôi sao trung tâm của Hệ Mặt Trời, nguồn năng lượng chính. **Lợi ích:** Cung cấp **năng lượng cho quang hợp** (môi trường), **sưởi ấm** (sinh vật), sản xuất **Vitamin D** (con người), tạo ra chu trình thời tiết. **Hậu quả nếu mất:** **Trái Đất sẽ đóng băng**, quang hợp dừng lại, sự sống bị hủy diệt.">☀️</div>
+            <div class="life-orb" data-id="14" data-title="Nước: Cảm Xúc & Sự Thanh Lọc" data-full-text="**Giới thiệu:** Nước là hợp chất thiết yếu, chiếm phần lớn cơ thể sinh vật và bề mặt Trái Đất. **Lợi ích:** **Duy trì sự sống** (con người/sinh vật), **điều hòa khí hậu** (môi trường), là dung môi cho các phản ứng sinh hóa. **Hậu quả nếu mất:** **Sinh vật chết**, khí hậu thay đổi cực đoan, quá trình sống bị đình trệ.">🌊</div>
+            <div class="life-orb" data-id="15" data-title="Cáo: Trí Tuệ & Khéo Léo" data-full-text="**Giới thiệu:** Cáo là loài săn mồi thông minh, thuộc họ chó. **Lợi ích:** **Kiểm soát quần thể động vật gặm nhấm** (sinh vật/môi trường), **duy trì cân bằng hệ sinh thái**. **Hậu quả nếu mất:** **Quần thể chuột bọ tăng vọt**, gây hại mùa màng và môi trường nông nghiệp.">🦊</div>
+        </div>
+
+        <button id="finishGardenBtn">
+            BẤM ĐỂ KẾT THÚC (Lời chúc) ✨
+        </button>
+    </div>
+</div>
+
+<div id="orbDetailModal" class="modal-orb-detail">
+    <div class="modal-detail-content">
+        <span class="close-btn" onclick="closeOrbDetailModal()">&times;</span>
+        <h2 class="modal-title" id="orbTitle"></h2>
+        <p class="modal-text" id="orbText"></p>
+    </div>
+</div>
+
+<script>
+    const gift = document.getElementById('gift');
+    const lid = document.getElementById('lid');
+    const heartContainer = document.getElementById('heartContainer');
+    const heart = document.getElementById('heart');
+    const text = document.getElementById('text');
+    const leftPanel = document.getElementById('leftPanel');
+    const music = document.getElementById('music');
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    const holyGardenBtn = document.getElementById('holyGardenBtn');
+    const gardenModal = document.getElementById('gardenModal');
+    const finishGardenBtn = document.getElementById('finishGardenBtn'); // Nút KẾT THÚC mới
+
+    // --- Cài đặt Canvas và Responsive (Giữ nguyên) ---
+    function setCanvasSize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    setCanvasSize();
+    window.addEventListener('resize', setCanvasSize);
+
+    // --- Pháo hoa & Hoa rơi (Giữ nguyên) ---
+    let fireworks = [];
+    function random(min, max) { return Math.random() * (max - min) + min; }
+    class Firework {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.radius = random(1, 3.5);
+            this.vx = random(-5, 5); this.vy = random(-5, 5);
+            this.alpha = 1; this.gravity = 0.05;
+        }
+        update() {
+            this.x += this.vx; this.y += this.vy;
+            this.vy += this.gravity;
+            this.alpha -= 0.02;
+        }
+        draw() {
+            ctx.globalAlpha = this.alpha;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+        }
+    }
+    function animateFireworks() {
+        requestAnimationFrame(animateFireworks);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(255, 223, 186, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+            fireworks[i].update();
+            fireworks[i].draw();
+            if (fireworks[i].alpha <= 0) {
+                fireworks.splice(i, 1);
+            }
+        }
+    }
+    animateFireworks();
+
+    let fireworkInterval;
+    let flowerInterval;
+    function launchFireworks() {
+        const numParticles = 120;
+        const x = random(canvas.width * 0.1, canvas.width * 0.9);
+        const y = random(canvas.height * 0.1, canvas.height * 0.9);
+        const color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+        for (let i = 0; i < numParticles; i++) {
+            fireworks.push(new Firework(x, y, color));
+        }
+    }
+
+    const roseEmojis = ["🌹", "🥀", "🌺", "🌸", "🌷", "💖"];
+    const roseColors = ["#E91E63", "#D32F2F", "#F48FB1", "#FFCDD2"];
+    function createFallingFlower() {
+        const h = document.createElement('div');
+        h.classList.add('fallingFlower');
+        const selectedEmoji = roseEmojis[Math.floor(Math.random() * roseEmojis.length)];
+        const emojiColor = roseColors[Math.floor(Math.random() * roseColors.length)];
+        h.textContent = selectedEmoji;
+        h.style.color = emojiColor;
+        h.style.left = random(0, window.innerWidth) + 'px';
+        h.style.top = '-50px';
+        h.style.fontSize = random(28, 60) + 'px';
+        h.style.animationDuration = random(6, 12) + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 12000);
+    }
+    
+    // --- Hiển thị bảng bên trái: BẢNG LỜI CHÚC ---
+    function showLeftPanel() {
+        leftPanel.style.display = 'block';
+        const textLines = [
+            "KÍNH GỬI CÔ và các bạn :",
+            "Chúc cô lương thì tăng, các bạn thì thi được điểm mười",
+            "Học sinh thì ngoan ngoãn, CÁC BẠN TRAI THÌ LUÔN ĐẸP TRAI, TRẺ KHỎE",
+            "CÔ VÀ CÁC BẠN NỮ THÌ TRẺ ĐẸP, CÔ ĐẸP VẪN NHƯ TUỔI 18, LUÔN TƯƠI CƯỜI",
+            "EM thật lòng chúc cô và các bạn một **VUI VẺ VÀ HẠNH PHÚC** bên những người thân yêu.",
+            "Chúc cô **SỨC KHỎẺ** dồi dào, luôn **MAY MẮN** trong cuộc sống.",
+            "Chúc cô tỉ sự như mơ, triệu triệu bất ngờ và **TRÀN NGẬP YÊU THƯƠNG**.",
+            "Mãi yêu, mãi yêu! ❤️"
+        ];
+        let delay = 0;
+        leftPanel.innerHTML = ''; // Xóa nội dung cũ (nếu có)
+        textLines.forEach((line, index) => {
+            const d = document.createElement('div');
+            // Thay thế **...** thành <strong>...</strong>
+            d.innerHTML = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            if (index === textLines.length - 1) {
+                d.classList.add('special-line');
+                d.classList.add('color-pulse');
+            }
+            d.style.opacity = '0';
+            leftPanel.appendChild(d);
+            setTimeout(() => {
+                d.style.transition = 'opacity 1s ease';
+                d.style.opacity = '1';
+            }, delay);
+            delay += 1000;
+        });
+
+        // BƯỚC MỚI: Sau khi lời chúc cuối cùng hiện ra (delay + 1000), chuyển thông điệp trên trái tim
+        const totalDelay = delay + 1000;
+        setTimeout(() => {
+            text.innerHTML = '<span class="final-message">Cảm ơn cô và các bạn đã lắng nghe</span>';
+            // Không thay đổi animation hay scale, để nó tiếp tục quay
+        }, totalDelay);
+    }
+
+    // --- Hộp quà dao động nhẹ tại chỗ (Giữ nguyên) ---
+    let floatOffset = 0;
+    function floatGift() {
+        floatOffset += 0.05;
+        const translateY = Math.sin(floatOffset) * 10;
+        const rotate = Math.sin(floatOffset * 0.8) * 2;
+        gift.style.transform = `translateY(${translateY}px) rotate(${rotate}deg)`;
+        requestAnimationFrame(floatGift);
+    }
+    floatGift();
+
+    // --- LOGIC XOAY TRÁI TIM 3D (Giữ nguyên) ---
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let rotationX = 0;
+    let rotationY = 0;
+    let autoRotateInterval;
+
+    function applyHeartRotation() {
+        heartContainer.style.transform = `translate(-50%, -50%) rotateX(${rotationX}deg) rotateY(${rotationY}deg)`;
+    }
+
+    function autoRotateHeart() {
+        autoRotateInterval = setInterval(() => {
+            if (!isDragging) {
+                rotationY += 0.3; // Tốc độ tự xoay nhẹ
+                rotationX = Math.sin(Date.now() * 0.0003) * 5; // Xoay X nhẹ nhàng
+                applyHeartRotation();
+            }
+        }, 30);
+    }
+
+    heartContainer.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        heartContainer.classList.add('dragging');
+        prevX = e.clientX;
+        prevY = e.clientY;
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const deltaX = e.clientX - prevX;
+        const deltaY = e.clientY - prevY;
+        const rotationSpeed = 0.4;
+        rotationY += deltaX * rotationSpeed;
+        rotationX -= deltaY * rotationSpeed;
+        applyHeartRotation();
+        prevX = e.clientX;
+        prevY = e.clientY;
+    });
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+        heartContainer.classList.remove('dragging');
+    });
+
+    // --- LOGIC MỞ HỘP QUÀ (BƯỚC 1) ---
+    let isOpened = false;
+    function openGift() {
+        if (isOpened) return;
+        isOpened = true;
+
+        lid.style.transform = 'translateY(-100%) rotateX(-90deg) scale(1.2)';
+
+        setTimeout(() => {
+            gift.style.display = 'none';
+            heartContainer.style.display = 'block';
+            setTimeout(() => {
+                heart.style.opacity = '1';
+                text.style.opacity = '1';
+                holyGardenBtn.style.opacity = '1'; // HIỆN NÚT
+            }, 50);
+
+            try {
+                music.play();
+            } catch (e) {
+                console.log("Không thể tự động phát nhạc.");
+            }
+
+            fireworkInterval = setInterval(launchFireworks, 400);
+            flowerInterval = setInterval(createFallingFlower, 100);
+            autoRotateHeart(); // Bắt đầu tự xoay
+        }, 1000);
+
+        document.body.style.setProperty('--background-start', '#ff7f50');
+        document.body.style.setProperty('--background-end', '#ff69b4');
+    }
+
+    // Gán sự kiện click để mở hộp quà
+    gift.addEventListener('click', openGift);
+
+    // --- LOGIC VƯỜN THIÊNG LIÊNG (BƯỚC 2) ---
+
+    // 1. Mở Modal Vườn Thiêng Liêng
+    holyGardenBtn.addEventListener('click', () => {
+        gardenModal.style.display = 'block';
+        if (fireworkInterval) clearInterval(fireworkInterval); // Tắt pháo hoa khi vào game
+        if (flowerInterval) clearInterval(flowerInterval); // Tắt hoa rơi khi vào game
+        leftPanel.style.display = 'none'; // Đảm bảo bảng lời chúc ẩn
+    });
+
+    // 2. Đóng Modal Vườn Thiêng Liêng (vẫn quay lại Trái Tim)
+    function closeGardenModal() {
+        gardenModal.style.display = 'none';
+        // Chỉ bật lại pháo hoa và hoa rơi nếu chưa đến BƯỚC KẾT THÚC
+        if (holyGardenBtn.style.pointerEvents !== 'none') {
+            fireworkInterval = setInterval(launchFireworks, 400); 
+            flowerInterval = setInterval(createFallingFlower, 100); 
+        }
+    }
+
+    // 3. Xử lý nút KẾT THÚC (BƯỚC 3: HIỆN BẢNG LỜI CHÚC & THÔNG ĐIỆP CUỐI)
+    finishGardenBtn.addEventListener('click', () => {
+        closeGardenModal();
+
+        // Thay đổi thông điệp trên trái tim ban đầu (tạm thời)
+        text.innerHTML = '<span class="final-message">CHÚC CÔ VÀ CÁC BẠN <br> LUÔN HẠNH PHÚC!</span>';
+        holyGardenBtn.style.opacity = '0'; // Ẩn nút Vườn Thiêng Liêng
+        holyGardenBtn.style.pointerEvents = 'none'; // Vô hiệu hóa click
+        
+        // Bắt đầu hiển thị bảng lời chúc
+        showLeftPanel(); 
+
+        // Thêm hiệu ứng lắc nhẹ trái tim
+        heart.style.animation = 'beat 0.7s infinite alternate'; 
+        
+        // Lưu ý: Thông điệp "Cảm ơn..." sẽ được cập nhật bên trong hàm showLeftPanel() sau khi lời chúc kết thúc.
+    });
+
+
+    // Đóng modal khi click ra ngoài
+    window.onclick = function(event) {
+        if (event.target == gardenModal) {
+            closeGardenModal();
+        }
+        if (event.target == document.getElementById('orbDetailModal')) {
+            closeOrbDetailModal();
+        }
+    }
+
+    // Logic chi tiết Orb (Giữ nguyên)
+    const orbDetailModal = document.getElementById('orbDetailModal');
+    const orbTitle = document.getElementById('orbTitle');
+    const orbText = document.getElementById('orbText');
+    const lifeOrbs = document.querySelectorAll('.life-orb');
+
+    lifeOrbs.forEach(orb => {
+        orb.addEventListener('click', function() {
+            const fullText = this.getAttribute('data-full-text');
+            // Thay thế **...** thành <strong>...</strong> để in đậm
+            const formattedText = fullText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            orbTitle.textContent = this.getAttribute('data-title');
+            orbText.innerHTML = formattedText;
+            orbDetailModal.style.display = 'block';
+        });
+    });
+
+    function closeOrbDetailModal() {
+        orbDetailModal.style.display = 'none';
+    }
+
+</script>
+</body>
+</html>
